@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StationsWithoutRDS — Config Wizard</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --accent:#2563eb;
+      --accentSoft:#e8efff;
+      --good:#16a34a;
+      --danger:#dc2626;
+      --dangerSoft:#fee2e2;
+      --shadow:0 10px 25px rgba(17,24,39,.08);
+      --r:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.4;
+    }
+    .wrap{max-width:980px;margin:22px auto;padding:0 14px}
+    header{
+      display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    h1{margin:0;font-size:18px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .path{
+      margin-top:10px;
+      display:inline-flex;gap:8px;align-items:center;
+      padding:6px 10px;border:1px solid var(--border);
+      background:var(--card);border-radius:999px;
+      color:var(--muted);font-size:12px;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:11px;
+      padding:2px 6px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      background:#fafafa;
+      color:#374151;
+    }
+    .topbar{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+    }
+    .card .inner{padding:14px}
+    .actions{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+      display:inline-flex;gap:8px;align-items:center;
+    }
+    .btn.primary{
+      border-color:rgba(37,99,235,.35);
+      background:var(--accentSoft);
+      color:#123a9b;
+    }
+    .btn.danger{
+      border-color:rgba(220,38,38,.35);
+      background:var(--dangerSoft);
+      color:#7f1d1d;
+    }
+    .link{
+      border:0;background:transparent;color:var(--accent);
+      cursor:pointer;font-weight:700;font-size:13px;padding:6px 4px;
+    }
+    .lang{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 8px;border:1px solid var(--border);border-radius:999px;background:#fff;
+      font-size:12px;color:var(--muted);
+    }
+    .lang button{
+      border:0;background:transparent;cursor:pointer;font-weight:800;font-size:12px;
+      padding:4px 10px;border-radius:999px;color:var(--muted);
+    }
+    .lang button.active{background:var(--accentSoft);color:#123a9b}
+    .divider{height:1px;background:var(--border);margin:12px 0}
+    .steps{
+      display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+      font-size:13px;
+    }
+    .step{
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      color:var(--muted);
+      background:#fff;
+      cursor:pointer;
+      user-select:none;
+    }
+    .step.active{
+      border-color:rgba(37,99,235,.35);
+      background:var(--accentSoft);
+      color:#123a9b;
+      font-weight:800;
+    }
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    .col-12{grid-column:span 12}
+    .col-6{grid-column:span 6}
+    .col-4{grid-column:span 4}
+    .col-3{grid-column:span 3}
+    @media (max-width:900px){
+      .col-6,.col-4,.col-3{grid-column:span 12}
+    }
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px 2px}
+    input, select{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+    }
+    input:focus, select:focus{border-color:rgba(37,99,235,.45)}
+    .hint{margin-top:6px;color:var(--muted);font-size:12px}
+    .modeRow{display:flex;gap:10px;flex-wrap:wrap}
+    .mode{
+      flex:1 1 240px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      cursor:pointer;
+    }
+    .mode.active{
+      border-color:rgba(37,99,235,.35);
+      background:var(--accentSoft);
+    }
+    .mode b{display:block;margin-bottom:6px}
+    .note{
+      border:1px solid rgba(37,99,235,.25);
+      background:var(--accentSoft);
+      color:#123a9b;
+      padding:10px 12px;border-radius:12px;
+      font-size:13px;
+    }
+    .warn{
+      border:1px solid rgba(220,38,38,.25);
+      background:var(--dangerSoft);
+      color:#7f1d1d;
+      padding:10px 12px;border-radius:12px;
+      font-size:13px;
+    }
+    .panel{display:none}
+    .panel.active{display:block}
+    table{
+      width:100%;
+      border-collapse:separate;border-spacing:0;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+      background:#fff;
+    }
+    th,td{
+      padding:10px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:13px;
+      vertical-align:top;
+    }
+    th{background:#fafafa;color:var(--muted);font-size:12px;text-align:left}
+    tr:last-child td{border-bottom:0}
+    .right{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+    .mini{
+      padding:7px 10px;border-radius:10px;font-size:12px;font-weight:800;
+    }
+    details{
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      background:#fff;
+    }
+    details summary{
+      cursor:pointer;
+      font-weight:800;
+      color:var(--text);
+    }
+    .footerNav{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      margin-top:12px;
+    }
+    .toast{
+      position:fixed;right:16px;bottom:16px;
+      background:#fff;border:1px solid var(--border);
+      border-radius:14px;box-shadow:var(--shadow);
+      padding:10px 12px;
+      display:none;max-width:min(520px, calc(100vw - 32px));
+      z-index:1000;
+    }
+    .toast.show{display:block}
+    .toast .t{font-weight:900;margin:0 0 2px 0;font-size:13px}
+    .toast .m{margin:0;color:var(--muted);font-size:12px}
+    /* simple modal for paste json only */
+    .backdrop{position:fixed;inset:0;background:rgba(17,24,39,.35);display:none;align-items:center;justify-content:center;padding:14px;z-index:2000}
+    .backdrop.show{display:flex}
+    .modal{width:min(860px,100%);background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+    .modalHead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
+    .modalHead b{font-size:14px}
+    .modalBody{padding:12px 14px}
+    textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      min-height:180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;
+      outline:none;
+    }
+    .modalFoot{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">StationsWithoutRDS — мастер настройки</h1>
+      <p class="sub" data-i18n="subtitle">Простой визард: выберите параметры → добавьте станции → (опц.) добавьте логотипы.</p>
+      <div class="path">
+        <span>📁</span>
+        <span data-i18n="pathLabel">Файл:</span>
+        <span class="kbd">plugins_configs/StationsWithoutRDS.json</span>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="lang" aria-label="Language">
+        <span>🌐</span>
+        <button id="langRU" type="button">RU</button>
+        <button id="langEN" type="button">EN</button>
+      </div>
+
+      <div class="actions">
+        <input id="fileInput" type="file" accept=".json,application/json" style="display:none" />
+        <button class="btn" id="btnImportFile" type="button">📂 <span data-i18n="importFile">Импорт файла</span></button>
+        <button class="link" id="btnPasteOpen" type="button" data-i18n="pasteJson">Вставить JSON</button>
+        <button class="btn primary" id="btnDownload" type="button">⬇️ <span data-i18n="download">Скачать JSON</span></button>
+        <button class="link" id="btnReset" type="button" data-i18n="reset">Сброс</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="inner">
+      <div class="steps" aria-label="Steps">
+        <div class="step active" data-step="1" data-i18n="step1">1) Основное</div>
+        <div class="step" data-step="2" data-i18n="step2">2) Мои станции</div>
+        <div class="step" data-step="3" data-i18n="step3">3) Логотипы</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height:12px"></div>
+
+  <!-- STEP 1 -->
+  <div class="card panel active" id="panel1">
+    <div class="inner">
+      <b data-i18n="s1head">Шаг 1 — основные параметры</b>
+      <div class="hint" data-i18n="s1hint">
+        Выберите режим работы и чувствительность. «Тонкая настройка» добавляет thresholdSignals и точно работает.
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="modeRow" role="radiogroup" aria-label="Mode">
+        <div class="mode" id="mode1" data-mode="1">
+          <b>Mode 1</b>
+          <div class="hint" data-i18n="m1">Только онлайн-база maps.fmdx.org</div>
+        </div>
+        <div class="mode" id="mode2" data-mode="2">
+          <b>Mode 2</b>
+          <div class="hint" data-i18n="m2">Только ваш список станций</div>
+        </div>
+        <div class="mode" id="mode3" data-mode="3">
+          <b>Mode 3 ✅</b>
+          <div class="hint" data-i18n="m3">Ваши станции → если нет, онлайн-база (рекомендуется)</div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="grid">
+        <div class="col-4">
+          <label data-i18n="thr">Минимальный сигнал (dBµV)</label>
+          <input id="thresholdSignal" type="number" step="1" min="-50" max="100" />
+          <div class="hint" data-i18n="thrHint">Город: 12–15 • DX: 8–10 • Влияет и на thresholdSignal, и на thresholdSignals.all (если включено).</div>
+        </div>
+        <div class="col-4">
+          <label data-i18n="stable">Стабилизация (сек)</label>
+          <input id="stableTime" type="number" step="1" min="0" max="60" />
+        </div>
+        <div class="col-4">
+          <label data-i18n="dist">Макс. дистанция (км)</label>
+          <input id="maxDistanceKm" type="number" step="10" min="0" max="5000" />
+        </div>
+        <div class="col-4">
+          <label data-i18n="refresh">Обновление базы (часы)</label>
+          <input id="refreshStationsMs" type="number" step="1" min="1" max="720" />
+        </div>
+
+        <div class="col-12">
+          <div class="note">
+            <b data-i18n="fineTitle">Тонкая настройка по частотам (thresholdSignals)</b>
+            <div class="hint" data-i18n="fineText">
+              Включите — и в конфиг будет добавлен thresholdSignals с обязательным правилом <span class="kbd">all</span>.
+              Ниже можно добавить исключения: точную частоту <span class="kbd">90.8</span> или диапазон <span class="kbd">97.0-108.0</span>.
+              Частоты допустимы 64.0–108.0.
+            </div>
+            <div style="height:8px"></div>
+            <label style="display:flex;gap:10px;align-items:center;margin:0">
+              <input id="useFine" type="checkbox" style="width:auto" />
+              <span data-i18n="fineOn">Включить тонкую настройку</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="col-12" id="fineBlock" style="display:none">
+          <div class="divider"></div>
+
+          <div class="grid">
+            <div class="col-6">
+              <label data-i18n="ruleKey">Частота или диапазон</label>
+              <input id="ruleKey" type="text" placeholder="90.8 или 97.0-108.0" />
+              <div class="hint" data-i18n="ruleKeyHint">Примеры: 90.8 • 97.0-108.0 (пробелы допускаются)</div>
+            </div>
+            <div class="col-3">
+              <label data-i18n="ruleVal">Порог (dBµV)</label>
+              <input id="ruleVal" type="number" step="1" min="-50" max="100" />
+            </div>
+            <div class="col-3" style="display:flex;align-items:center">
+              <button class="btn primary" id="btnAddRule" type="button">➕ <span data-i18n="add">Добавить</span></button>
+            </div>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <table aria-label="Rules">
+            <thead>
+              <tr>
+                <th data-i18n="thRule">Правило</th>
+                <th data-i18n="thValue">Порог</th>
+                <th style="width:140px" data-i18n="thAct">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="rulesBody"></tbody>
+          </table>
+
+          <div class="hint" id="fineAllHint"></div>
+        </div>
+      </div>
+
+      <div class="footerNav">
+        <span class="hint" data-i18n="navHint1">Дальше — добавьте свои станции (если Mode 2 или 3).</span>
+        <button class="btn primary" id="to2" type="button">➡️ <span data-i18n="next">Далее</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card panel" id="panel2">
+    <div class="inner">
+      <b data-i18n="s2head">Шаг 2 — мои станции (myStantions)</b>
+      <div class="hint" data-i18n="s2hint">Добавьте только самые нужные и ближайшие — они будут приоритетнее.</div>
+
+      <div id="mode1Warn" class="warn" style="display:none;margin-top:10px">
+        <b data-i18n="mode1Now">Сейчас выбран Mode 1</b>
+        <div class="hint" data-i18n="mode1NowText">В Mode 1 используется онлайн-база. Чтобы ваши станции учитывались — выберите Mode 2 или 3.</div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="card" style="box-shadow:none;border-radius:12px">
+        <div class="inner">
+          <b data-i18n="stationForm">Добавить / редактировать станцию</b>
+          <div class="hint" data-i18n="stationFormHint">Обязательное: частота и название. Остальное — по желанию.</div>
+
+          <div style="height:10px"></div>
+
+          <div class="grid">
+            <div class="col-3">
+              <label data-i18n="fFreq">Частота (МГц)</label>
+              <input id="fFreq" type="number" step="0.1" min="64" max="108" />
+            </div>
+            <div class="col-12">
+              <label data-i18n="fName">Название станции</label>
+              <input id="fName" type="text" />
+            </div>
+
+            <div class="col-6">
+              <label data-i18n="fLoc">Город / локация</label>
+              <input id="fLoc" type="text" />
+            </div>
+            <div class="col-6">
+              <label data-i18n="fItu">Страна / ITU</label>
+              <input id="fItu" type="text" placeholder="RUS / KAZ / DEU..." />
+            </div>
+
+            <div class="col-12">
+              <details>
+                <summary data-i18n="more">Дополнительные поля (опционально)</summary>
+                <div style="height:10px"></div>
+                <div class="grid">
+                  <div class="col-4">
+                    <label data-i18n="fAnt">Антенна</label>
+                    <input id="fAnt" type="number" step="1" min="0" max="99" />
+                  </div>
+                  <div class="col-3">
+                    <label data-i18n="fDist">Расстояние (км)</label>
+                    <input id="fDist" type="number" step="1" min="0" max="9999" />
+                  </div>
+                  <div class="col-3">
+                    <label data-i18n="fAz">Азимут (°)</label>
+                    <input id="fAz" type="number" step="1" min="0" max="360" />
+                  </div>
+                  <div class="col-3">
+                    <label data-i18n="fPol">Поляризация</label>
+                    <input id="fPol" type="text" placeholder="V / H" />
+                  </div>
+                  <div class="col-3">
+                    <label data-i18n="fErp">Мощность (кВт)</label>
+                    <input id="fErp" type="number" step="0.1" min="0" max="100000" />
+                  </div>
+                  <div class="col-12">
+                    <label data-i18n="fLogo">Логотип станции (URL)</label>
+                    <input id="fLogo" type="text" placeholder="/logos/mir.png" />
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="col-12">
+              <div class="right">
+                <button class="btn" id="btnClearForm" type="button">↩️ <span data-i18n="clearForm">Очистить форму</span></button>
+                <button class="btn primary" id="btnSaveStation" type="button">💾 <span data-i18n="saveStation">Сохранить</span></button>
+              </div>
+              <div class="hint" id="editHint"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <table aria-label="Stations">
+        <thead>
+          <tr>
+            <th style="width:110px" data-i18n="tFreq">Частота</th>
+            <th data-i18n="tStation">Станция</th>
+            <th style="width:220px" data-i18n="tLoc">Локация</th>
+            <th style="width:160px" data-i18n="tAct">Действия</th>
+          </tr>
+        </thead>
+        <tbody id="stationsBody"></tbody>
+      </table>
+
+      <div class="footerNav">
+        <button class="btn" id="back1" type="button">⬅️ <span data-i18n="back">Назад</span></button>
+        <button class="btn primary" id="to3" type="button">➡️ <span data-i18n="next">Далее</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card panel" id="panel3">
+    <div class="inner">
+      <b data-i18n="s3head">Шаг 3 — логотипы (logoUrls)</b>
+      <div class="hint" data-i18n="s3hint">Опционально. Если у вас свои лого — добавьте соответствия «ключ → url».</div>
+
+      <div style="height:10px"></div>
+
+      <div class="grid">
+        <div class="col-4">
+          <label data-i18n="logoKey">Ключ</label>
+          <input id="logoKey" type="text" placeholder="KAZ_NasheRadio" />
+        </div>
+        <div class="col-6">
+          <label data-i18n="logoUrl">URL</label>
+          <input id="logoUrl" type="text" placeholder="/logos/mir.png" />
+        </div>
+        <div class="col-2" style="display:flex;align-items:end">
+          <button class="btn primary" id="btnAddLogo" type="button">➕ <span data-i18n="add">Добавить</span></button>
+        </div>
+
+        <div class="col-12">
+          <table aria-label="Logos">
+            <thead>
+              <tr>
+                <th data-i18n="tKey">Ключ</th>
+                <th data-i18n="tUrl">URL</th>
+                <th style="width:140px" data-i18n="tAct">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="logosBody"></tbody>
+          </table>
+          <div class="right" style="margin-top:8px">
+            <button class="btn danger mini" id="btnClearLogos" type="button">🧹 <span data-i18n="clear">Очистить</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footerNav">
+        <button class="btn" id="back2" type="button">⬅️ <span data-i18n="back">Назад</span></button>
+        <button class="btn primary" id="btnDownload2" type="button">⬇️ <span data-i18n="download">Скачать JSON</span></button>
+      </div>
+
+      <div class="hint" style="margin-top:8px">
+        <span data-i18n="saveHint">Сохраните как</span> <span class="kbd">StationsWithoutRDS.json</span>
+        <span data-i18n="saveHint2">и положите в</span> <span class="kbd">plugins_configs/</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <p class="t" id="toastT"></p>
+  <p class="m" id="toastM"></p>
+</div>
+
+<!-- Paste JSON Modal -->
+<div class="backdrop" id="pasteModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modalHead">
+      <b data-i18n="pasteTitle">Вставьте JSON</b>
+      <button class="btn mini" id="pasteClose" type="button">✖</button>
+    </div>
+    <div class="modalBody">
+      <div class="hint" data-i18n="pasteHint">Вставьте содержимое StationsWithoutRDS.json — мастер заполнит поля.</div>
+      <div style="height:8px"></div>
+      <textarea id="pasteArea" placeholder='{"mode":3,"myStantions":[],"thresholdSignal":10,"stableTime":3,"maxDistanceKm":500,"refreshStationsMs":24}'></textarea>
+    </div>
+    <div class="modalFoot">
+      <button class="btn" id="pasteCancel" type="button">↩️ <span data-i18n="cancel">Отмена</span></button>
+      <button class="btn primary" id="pasteApply" type="button">✅ <span data-i18n="apply">Применить</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------------- i18n ----------------
+  const I18N = {
+    ru: {
+      title: "StationsWithoutRDS — мастер настройки",
+      subtitle: "Простой визард: выберите параметры → добавьте станции → (опц.) добавьте логотипы.",
+      pathLabel: "Файл:",
+      importFile: "Импорт файла",
+      pasteJson: "Вставить JSON",
+      download: "Скачать JSON",
+      reset: "Сброс",
+
+      step1: "1) Основное",
+      step2: "2) Мои станции",
+      step3: "3) Логотипы",
+
+      s1head: "Шаг 1 — основные параметры",
+      s1hint: "Настройте под себя",
+      m1: "Только онлайн-база maps.fmdx.org",
+      m2: "Только ваш список станций",
+      m3: "Ваши станции → если нет, онлайн-база (рекомендуется)",
+
+      thr: "Минимальный сигнал (чувствительность) (dBµV)",
+      thrHint: "Ставьте больше чем средний уровень шума • Влияет и на thresholdSignal, и на thresholdSignals.all (если включено).",
+      stable: "Время на определение (секунды)",
+      dist: "Макс. дистанция (км)",
+      refresh: "Обновление базы (часы)",
+
+      fineTitle: "Тонкая настройка чувствительности по частотам (thresholdSignals)",
+      fineText: "Включите — если хотите тонко настроить чувствительность",
+      fineOn: "Включить тонкую настройку",
+      ruleKey: "Частота или диапазон",
+      ruleKeyHint: "Примеры: 90.8 • 97.0-108.0 (пробелы допускаются)",
+      ruleVal: "Порог (dBµV)",
+      add: "Добавить",
+      thRule: "Правило",
+      thValue: "Порог",
+      thAct: "Действие",
+      navHint1: "Дальше — добавьте свои станции (если Mode 2 или 3).",
+      next: "Далее",
+      back: "Назад",
+
+      s2head: "Шаг 2 — мои станции (myStantions)",
+      s2hint: "Добавьте только самые нужные и ближайшие — они будут приоритетнее.",
+      mode1Now: "Сейчас выбран Mode 1",
+      mode1NowText: "В Mode 1 используется онлайн-база. Чтобы ваши станции учитывались — выберите Mode 2 или 3.",
+
+      stationForm: "Добавить / редактировать станцию",
+      stationFormHint: "Обязательное: частота и название. Остальное — по желанию.",
+      fFreq: "Частота (МГц)",
+      fName: "Название станции",
+      fLoc: "Город / локация",
+      fItu: "Страна / ITU",
+      more: "Дополнительные поля (опционально)",
+      fAnt: "Антенна (не опционально, но начинается с 0)",
+      fDist: "Расстояние (км)",
+      fAz: "Азимут (°)",
+      fPol: "Поляризация",
+      fErp: "Мощность (кВт)",
+      fLogo: "Логотип станции (URL)",
+      clearForm: "Очистить форму",
+      saveStation: "Сохранить",
+      tFreq: "Частота",
+      tStation: "Станция",
+      tLoc: "Локация",
+      tAct: "Действия",
+
+      s3head: "Шаг 3 — логотипы (logoUrls)",
+      s3hint: "Опционально. Если у вас свои лого — добавьте соответствия «ITU_NameStation». ITU код страны, NameStation - название станции в базе без пробелов.",
+      logoKey: "Ключ",
+      logoUrl: "URL",
+      tKey: "Ключ",
+      tUrl: "URL",
+      clear: "Очистить",
+
+      saveHint: "Сохраните как",
+      saveHint2: "и положите в",
+
+      pasteTitle: "Вставьте JSON",
+      pasteHint: "Вставьте содержимое StationsWithoutRDS.json — мастер заполнит поля.",
+      cancel: "Отмена",
+      apply: "Применить",
+
+      // toasts
+      ok: "Готово",
+      err: "Ошибка",
+      imported: "Конфигурация импортирована.",
+      invalidJson: "Не удалось разобрать JSON. Проверьте формат.",
+      downloaded: "Файл StationsWithoutRDS.json сформирован.",
+      resetDone: "Сброшено на рекомендуемые настройки.",
+      ruleAdded: "Правило добавлено.",
+      ruleRemoved: "Правило удалено.",
+      badRule: "Неверный формат. Используйте 90.8 или 97.0-108.0 (64.0–108.0).",
+      needFreqName: "Нужно указать частоту и название станции.",
+      stationSaved: "Станция сохранена.",
+      stationRemoved: "Станция удалена.",
+      logoAdded: "Логотип добавлен.",
+      logoRemoved: "Логотип удалён.",
+      logosCleared: "Логотипы очищены.",
+      modeNeedsStations: "В Mode 1 ваши станции не используются. Выберите Mode 2 или 3.",
+      editing: "Редактирование: ",
+      notFoundRules: "Пока нет правил (кроме all).",
+      notFoundStations: "Пока нет станций.",
+      notFoundLogos: "Пока нет логотипов."
+    },
+    en: {
+      title: "StationsWithoutRDS — Setup Wizard",
+      subtitle: "Simple wizard: choose settings → add stations → (optional) add logos.",
+      pathLabel: "File:",
+      importFile: "Import file",
+      pasteJson: "Paste JSON",
+      download: "Download JSON",
+      reset: "Reset",
+
+      step1: "1) Basics",
+      step2: "2) My stations",
+      step3: "3) Logos",
+
+      s1head: "Step 1 — basic settings",
+      s1hint: "Customize it for yourself",
+      m1: "Online database only (maps.fmdx.org)",
+      m2: "Your stations only",
+      m3: "Your stations → fallback to online database (recommended)",
+
+      thr: "Minimum signal (sensitivity) (dBµV)",
+      thrHint: "Set more than the average noise level • Affects thresholdSignal and thresholdSignals.all (when enabled).",
+      stable: "Time to determine (sec)",
+      dist: "Max distance (km)",
+      refresh: "Database refresh (hours)",
+
+      fineTitle: "Fine-tuning frequency sensitivity (thresholdSignals)",
+      fineText: "Turn it on if you want to fine—tune the sensitivity.",
+      fineOn: "Enable fine tuning",
+      ruleKey: "Frequency or range",
+      ruleKeyHint: "Examples: 90.8 • 97.0-108.0 (spaces allowed)",
+      ruleVal: "Threshold (dBµV)",
+      add: "Add",
+      thRule: "Rule",
+      thValue: "Threshold",
+      thAct: "Action",
+      navHint1: "Next: add your stations (Mode 2 or 3).",
+      next: "Next",
+      back: "Back",
+
+      s2head: "Step 2 — my stations (myStantions)",
+      s2hint: "Add only the most important nearby stations — they get priority.",
+      mode1Now: "Mode 1 selected",
+      mode1NowText: "Mode 1 uses online database. Choose Mode 2 or 3 to use your stations.",
+
+      stationForm: "Add / edit station",
+      stationFormHint: "Required: frequency and name. Everything else is optional.",
+      fFreq: "Frequency (MHz)",
+      fName: "Station name",
+      fLoc: "City / location",
+      fItu: "Country / ITU",
+      more: "Extra fields (optional)",
+      fAnt: "Antenna (optional, but starts at 0)",
+      fDist: "Distance (km)",
+      fAz: "Azimuth (°)",
+      fPol: "Polarization",
+      fErp: "ERP (kW)",
+      fLogo: "Station logo (URL)",
+      clearForm: "Clear form",
+      saveStation: "Save",
+      tFreq: "Freq",
+      tStation: "Station",
+      tLoc: "Location",
+      tAct: "Actions",
+
+      s3head: "Step 3 — logos (logoUrls)",
+      s3hint: "Optional. If you have your own logos, add the corresponding \"ITU_NameStation\". ITU country code, NameStation - the name of the station in the database without spaces.",
+      logoKey: "Key",
+      logoUrl: "URL",
+      tKey: "Key",
+      tUrl: "URL",
+      clear: "Clear",
+
+      saveHint: "Save as",
+      saveHint2: "and place into",
+
+      pasteTitle: "Paste JSON",
+      pasteHint: "Paste StationsWithoutRDS.json content — wizard will populate fields.",
+      cancel: "Cancel",
+      apply: "Apply",
+
+      ok: "Done",
+      err: "Error",
+      imported: "Configuration imported.",
+      invalidJson: "Could not parse JSON. Please check formatting.",
+      downloaded: "StationsWithoutRDS.json generated.",
+      resetDone: "Reset to recommended defaults.",
+      ruleAdded: "Rule added.",
+      ruleRemoved: "Rule removed.",
+      badRule: "Invalid format. Use 90.8 or 97.0-108.0 (64.0–108.0).",
+      needFreqName: "Frequency and station name are required.",
+      stationSaved: "Station saved.",
+      stationRemoved: "Station removed.",
+      logoAdded: "Logo added.",
+      logoRemoved: "Logo removed.",
+      logosCleared: "Logos cleared.",
+      modeNeedsStations: "Mode 1 does not use your stations. Choose Mode 2 or 3.",
+      editing: "Editing: ",
+      notFoundRules: "No rules yet (except all).",
+      notFoundStations: "No stations yet.",
+      notFoundLogos: "No logos yet."
+    }
+  };
+
+  let LANG = localStorage.getItem("SWRDS_LANG") || "ru";
+  function t(k){ return (I18N[LANG] && I18N[LANG][k]) ? I18N[LANG][k] : (I18N.ru[k] || k); }
+  function applyI18n(){
+    document.documentElement.lang = LANG;
+    document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+    document.getElementById("langRU").classList.toggle("active", LANG==="ru");
+    document.getElementById("langEN").classList.toggle("active", LANG==="en");
+  }
+
+  // ---------------- State ----------------
+  function DEFAULTS(){
+    return {
+      mode: 3,
+      myStantions: [],
+      thresholdSignal: 10,
+      stableTime: 3,
+      maxDistanceKm: 500,
+      refreshStationsMs: 24,
+      // UI flag:
+      _useFine: false,
+      // thresholdSignals only when _useFine:
+      // thresholdSignals: { all: 10, "97.0-108.0": 15 }
+      // logoUrls: { ... }
+    };
+  }
+
+  function isFiniteNumber(x){ return x !== null && x !== undefined && x !== "" && Number.isFinite(Number(x)); }
+
+  function toOneDecimal(n){
+    const v = Math.round(Number(n) * 10) / 10;
+    return v.toFixed(1);
+  }
+
+  function normalizeRuleKey(raw){
+    if(raw === null || raw === undefined) return null;
+    let s = String(raw).trim();
+    if(!s) return null;
+    s = s.replace(/\s+/g,"");          // remove spaces
+    s = s.replace(/,/g,".");           // comma decimals
+    if(s.toLowerCase() === "all") return "all";
+
+    // exact: 90.8
+    const exact = /^(\d{2,3})(\.\d{1,2})?$/;
+    // range: 97.0-108.0
+    const range = /^(\d{2,3})(\.\d{1,2})?-(\d{2,3})(\.\d{1,2})?$/;
+
+    if(exact.test(s)){
+      const f = parseFloat(s);
+      if(!(f >= 64 && f <= 108)) return null;
+      return toOneDecimal(f);
+    }
+
+    if(range.test(s)){
+      const [aRaw,bRaw] = s.split("-");
+      const a = parseFloat(aRaw);
+      const b = parseFloat(bRaw);
+      if(!(a >= 64 && a <= 108 && b >= 64 && b <= 108)) return null;
+      if(a > b) return null;
+      return `${toOneDecimal(a)}-${toOneDecimal(b)}`;
+    }
+
+    return null;
+  }
+
+  function normalizeStation(obj){
+    if(!obj || typeof obj !== "object") return null;
+    const out = {};
+
+    // freq + station required
+    const freq = (typeof obj.freq === "string") ? parseFloat(obj.freq.replace(",", ".")) : Number(obj.freq);
+    const name = (obj.station ?? obj.name ?? "");
+    if(!Number.isFinite(freq) || freq < 64 || freq > 108) return null;
+    if(!String(name).trim()) return null;
+
+    out.freq = Number(toOneDecimal(freq)); // store as number
+    out.station = String(name).trim();
+
+    if(obj.location && String(obj.location).trim()) out.location = String(obj.location).trim();
+    if(obj.itu && String(obj.itu).trim()) out.itu = String(obj.itu).trim();
+
+    if(isFiniteNumber(obj.antenna)) out.antenna = Number(obj.antenna);
+    if(isFiniteNumber(obj.distance)) out.distance = Number(obj.distance);
+    if(isFiniteNumber(obj.azimuth)) out.azimuth = Number(obj.azimuth);
+    if(obj.pol && String(obj.pol).trim()) out.pol = String(obj.pol).trim();
+    if(isFiniteNumber(obj.erp)) out.erp = Number(obj.erp);
+    if(obj.logoUrl && String(obj.logoUrl).trim()) out.logoUrl = String(obj.logoUrl).trim();
+
+    return out;
+  }
+
+  function normalizeConfig(cfg){
+    const s = DEFAULTS();
+    if(!cfg || typeof cfg !== "object") return s;
+
+    const mode = Number(cfg.mode);
+    if([1,2,3].includes(mode)) s.mode = mode;
+
+    if(isFiniteNumber(cfg.thresholdSignal)) s.thresholdSignal = Number(cfg.thresholdSignal);
+    if(isFiniteNumber(cfg.stableTime)) s.stableTime = Number(cfg.stableTime);
+    if(isFiniteNumber(cfg.maxDistanceKm)) s.maxDistanceKm = Number(cfg.maxDistanceKm);
+    if(isFiniteNumber(cfg.refreshStationsMs)) s.refreshStationsMs = Number(cfg.refreshStationsMs);
+
+    if(Array.isArray(cfg.myStantions)){
+      s.myStantions = cfg.myStantions.map(normalizeStation).filter(Boolean);
+    }
+
+    // thresholdSignals (if present -> enable fine tuning)
+    if(cfg.thresholdSignals && typeof cfg.thresholdSignals === "object" && !Array.isArray(cfg.thresholdSignals)){
+      const ts = {};
+      for(const [k,v] of Object.entries(cfg.thresholdSignals)){
+        const key = normalizeRuleKey(k);
+        if(!key) continue;
+        if(isFiniteNumber(v)) ts[key] = Number(v);
+      }
+      if(Object.keys(ts).length){
+        s._useFine = true;
+        s.thresholdSignals = ts;
+        // prefer ts.all for user-friendly sync
+        if(isFiniteNumber(ts.all)) s.thresholdSignal = Number(ts.all);
+      }
+    }
+
+    // logoUrls
+    if(cfg.logoUrls && typeof cfg.logoUrls === "object" && !Array.isArray(cfg.logoUrls)){
+      const lu = {};
+      for(const [k,v] of Object.entries(cfg.logoUrls)){
+        if(String(k).trim() && typeof v === "string" && v.trim()){
+          lu[String(k).trim()] = v.trim();
+        }
+      }
+      if(Object.keys(lu).length) s.logoUrls = lu;
+    }
+
+    return s;
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem("SWRDS_STATE");
+      if(!raw) return DEFAULTS();
+      return normalizeConfig(JSON.parse(raw));
+    }catch{
+      return DEFAULTS();
+    }
+  }
+
+  let state = loadState();
+
+  function persist(){
+    try{ localStorage.setItem("SWRDS_STATE", JSON.stringify(state)); }catch{}
+  }
+
+  function ensureFineConsistency(){
+    if(!state._useFine){
+      delete state.thresholdSignals;
+      return;
+    }
+    if(!state.thresholdSignals || typeof state.thresholdSignals !== "object") state.thresholdSignals = {};
+    // always ensure "all" exists and equals thresholdSignal (this is the key fix)
+    state.thresholdSignals.all = Number(state.thresholdSignal);
+  }
+
+  // ---------------- Toast ----------------
+  const toast = document.getElementById("toast");
+  const toastT = document.getElementById("toastT");
+  const toastM = document.getElementById("toastM");
+  let toastTimer = null;
+  function showToast(ok, msg){
+    toastT.textContent = ok ? t("ok") : t("err");
+    toastM.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove("show"), 2800);
+  }
+
+  // ---------------- Steps ----------------
+  let step = 1;
+  function setStep(n){
+    step = n;
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    document.getElementById("panel"+n).classList.add("active");
+
+    document.querySelectorAll(".step").forEach(s=>{
+      s.classList.toggle("active", Number(s.dataset.step) === n);
+    });
+    // mode warning on step 2
+    document.getElementById("mode1Warn").style.display = (state.mode === 1) ? "block" : "none";
+    // disable station form on mode 1
+    setStationFormEnabled(state.mode !== 1);
+    persist();
+  }
+
+  // ---------------- UI render ----------------
+  function setModeUI(){
+    ["mode1","mode2","mode3"].forEach(id=>{
+      const el = document.getElementById(id);
+      el.classList.toggle("active", Number(el.dataset.mode) === Number(state.mode));
+    });
+  }
+
+  function renderRules(){
+    ensureFineConsistency();
+    const fineBlock = document.getElementById("fineBlock");
+    const fineAllHint = document.getElementById("fineAllHint");
+    // fineAllHint.innerHTML = state._useFine
+    //   ? `${t("fineOn")}: <span class="kbd">thresholdSignals.all = ${state.thresholdSignal}</span>`
+    //   : "";
+
+    fineBlock.style.display = state._useFine ? "block" : "none";
+
+    const body = document.getElementById("rulesBody");
+    body.innerHTML = "";
+
+    if(!state._useFine){
+      return;
+    }
+
+    const ts = state.thresholdSignals || {};
+    const keys = Object.keys(ts).filter(k => k !== "all");
+    if(keys.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="3" style="color:var(--muted)">${escapeHtml(t("notFoundRules"))}</td>`;
+      body.appendChild(tr);
+      return;
+    }
+
+    keys.sort((a,b)=>a.localeCompare(b, undefined, {numeric:true}));
+    for(const k of keys){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="kbd">${escapeHtml(k)}</span></td>
+        <td>${escapeHtml(String(ts[k]))}</td>
+        <td>
+          <div class="right">
+            <button class="btn danger mini" data-del-rule="${escapeHtml(k)}">🗑️</button>
+          </div>
+        </td>`;
+      body.appendChild(tr);
+    }
+
+    body.querySelectorAll("[data-del-rule]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const k = btn.getAttribute("data-del-rule");
+        delete state.thresholdSignals[k];
+        persist();
+        renderRules();
+        showToast(true, t("ruleRemoved"));
+      });
+    });
+  }
+
+  function renderStations(){
+    const body = document.getElementById("stationsBody");
+    body.innerHTML = "";
+
+    const list = Array.isArray(state.myStantions) ? state.myStantions : [];
+    if(list.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="4" style="color:var(--muted)">${escapeHtml(t("notFoundStations"))}</td>`;
+      body.appendChild(tr);
+      return;
+    }
+
+    list
+      .slice()
+      .sort((a,b)=>Number(a.freq)-Number(b.freq))
+      .forEach((s, idx)=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${escapeHtml(toOneDecimal(s.freq))}</b></td>
+          <td>${escapeHtml(s.station || "")}</td>
+          <td>${escapeHtml(s.location || "")}</td>
+          <td>
+            <div class="right">
+              <button class="btn mini" data-edit="${idx}">✏️</button>
+              <button class="btn danger mini" data-del="${idx}">🗑️</button>
+            </div>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+
+    body.querySelectorAll("[data-edit]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const idx = Number(btn.dataset.edit);
+        loadStationToForm(idx);
+      });
+    });
+    body.querySelectorAll("[data-del]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const idx = Number(btn.dataset.del);
+        state.myStantions.splice(idx,1);
+        persist();
+        renderStations();
+        showToast(true, t("stationRemoved"));
+        clearStationForm();
+      });
+    });
+  }
+
+  function renderLogos(){
+    const body = document.getElementById("logosBody");
+    body.innerHTML = "";
+    const logos = state.logoUrls || {};
+    const keys = Object.keys(logos);
+
+    if(keys.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="3" style="color:var(--muted)">${escapeHtml(t("notFoundLogos"))}</td>`;
+      body.appendChild(tr);
+      return;
+    }
+
+    keys.sort((a,b)=>a.localeCompare(b, undefined, {numeric:true}));
+    for(const k of keys){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><span class="kbd">${escapeHtml(k)}</span></td>
+        <td>${escapeHtml(String(logos[k]))}</td>
+        <td>
+          <div class="right">
+            <button class="btn danger mini" data-del-logo="${escapeHtml(k)}">🗑️</button>
+          </div>
+        </td>`;
+      body.appendChild(tr);
+    }
+
+    body.querySelectorAll("[data-del-logo]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const k = btn.getAttribute("data-del-logo");
+        delete state.logoUrls[k];
+        if(Object.keys(state.logoUrls).length===0) delete state.logoUrls;
+        persist();
+        renderLogos();
+        showToast(true, t("logoRemoved"));
+      });
+    });
+  }
+
+  function renderAll(){
+    applyI18n();
+    setModeUI();
+
+    document.getElementById("thresholdSignal").value = state.thresholdSignal;
+    document.getElementById("stableTime").value = state.stableTime;
+    document.getElementById("maxDistanceKm").value = state.maxDistanceKm;
+    document.getElementById("refreshStationsMs").value = state.refreshStationsMs;
+
+    document.getElementById("useFine").checked = !!state._useFine;
+    document.getElementById("ruleVal").value = state.thresholdSignal;
+
+    document.getElementById("mode1Warn").style.display = (state.mode === 1) ? "block" : "none";
+    setStationFormEnabled(state.mode !== 1);
+
+    renderRules();
+    renderStations();
+    renderLogos();
+  }
+
+  // ---------------- Station form ----------------
+  let editingIndex = null;
+
+  function setStationFormEnabled(enabled){
+    const inputs = ["fFreq","fName","fLoc","fItu","fAnt","fDist","fAz","fPol","fErp","fLogo","btnSaveStation","btnClearForm"];
+    inputs.forEach(id=>{
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.disabled = !enabled;
+      el.style.opacity = enabled ? 1 : 0.6;
+      el.style.cursor = enabled ? "auto" : "not-allowed";
+    });
+  }
+
+  function clearStationForm(){
+    editingIndex = null;
+    document.getElementById("fFreq").value = "";
+    document.getElementById("fName").value = "";
+    document.getElementById("fLoc").value = "";
+    document.getElementById("fItu").value = "";
+    document.getElementById("fAnt").value = "";
+    document.getElementById("fDist").value = "";
+    document.getElementById("fAz").value = "";
+    document.getElementById("fPol").value = "";
+    document.getElementById("fErp").value = "";
+    document.getElementById("fLogo").value = "";
+    document.getElementById("editHint").textContent = "";
+  }
+
+  function loadStationToForm(idx){
+    const s = state.myStantions[idx];
+    if(!s) return;
+    editingIndex = idx;
+
+    document.getElementById("fFreq").value = toOneDecimal(s.freq);
+    document.getElementById("fName").value = s.station || "";
+    document.getElementById("fLoc").value = s.location || "";
+    document.getElementById("fItu").value = s.itu || "";
+    document.getElementById("fAnt").value = (s.antenna ?? "");
+    document.getElementById("fDist").value = (s.distance ?? "");
+    document.getElementById("fAz").value = (s.azimuth ?? "");
+    document.getElementById("fPol").value = (s.pol ?? "");
+    document.getElementById("fErp").value = (s.erp ?? "");
+    document.getElementById("fLogo").value = (s.logoUrl ?? "");
+
+    document.getElementById("editHint").textContent = t("editing") + toOneDecimal(s.freq) + " MHz";
+    // bring user to form
+    window.scrollTo({top: 0, behavior: "smooth"});
+  }
+
+  function saveStationFromForm(){
+    if(state.mode === 1){
+      showToast(false, t("modeNeedsStations"));
+      return;
+    }
+
+    const freqRaw = String(document.getElementById("fFreq").value || "").replace(",", ".");
+    const freq = parseFloat(freqRaw);
+    const name = String(document.getElementById("fName").value || "").trim();
+
+    if(!Number.isFinite(freq) || freq < 64 || freq > 108 || !name){
+      showToast(false, t("needFreqName"));
+      return;
+    }
+
+    const st = {
+      freq: Number(toOneDecimal(freq)),
+      station: name
+    };
+
+    const location = String(document.getElementById("fLoc").value || "").trim();
+    const itu = String(document.getElementById("fItu").value || "").trim();
+    if(location) st.location = location;
+    if(itu) st.itu = itu;
+
+    const ant = document.getElementById("fAnt").value;
+    const dist = document.getElementById("fDist").value;
+    const az = document.getElementById("fAz").value;
+    const pol = String(document.getElementById("fPol").value || "").trim();
+    const erp = document.getElementById("fErp").value;
+    const logo = String(document.getElementById("fLogo").value || "").trim();
+
+    if(isFiniteNumber(ant)) st.antenna = Number(ant);
+    if(isFiniteNumber(dist)) st.distance = Number(dist);
+    if(isFiniteNumber(az)) st.azimuth = Number(az);
+    if(pol) st.pol = pol;
+    if(isFiniteNumber(erp)) st.erp = Number(erp);
+    if(logo) st.logoUrl = logo;
+
+    if(!Array.isArray(state.myStantions)) state.myStantions = [];
+
+    if(editingIndex === null){
+      state.myStantions.push(st);
+    } else {
+      state.myStantions[editingIndex] = st;
+    }
+
+    persist();
+    renderStations();
+    showToast(true, t("stationSaved"));
+    clearStationForm();
+  }
+
+  // ---------------- Import / Export ----------------
+  function buildExport(){
+    // keep fine tuning consistent
+    ensureFineConsistency();
+
+    const cfg = {
+      mode: Number(state.mode),
+      myStantions: Array.isArray(state.myStantions) ? state.myStantions.map(normalizeStation).filter(Boolean) : [],
+      thresholdSignal: Number(state.thresholdSignal),
+      stableTime: Number(state.stableTime),
+      maxDistanceKm: Number(state.maxDistanceKm),
+      refreshStationsMs: Number(state.refreshStationsMs)
+    };
+
+    // include thresholdSignals only when enabled (and it always has "all")
+    if(state._useFine && state.thresholdSignals && Object.keys(state.thresholdSignals).length){
+      cfg.thresholdSignals = {};
+      for(const [k,v] of Object.entries(state.thresholdSignals)){
+        cfg.thresholdSignals[k] = Number(v);
+      }
+    }
+
+    if(state.logoUrls && Object.keys(state.logoUrls).length){
+      cfg.logoUrls = {...state.logoUrls};
+    }
+
+    return cfg;
+  }
+
+  function download(){
+    const cfg = buildExport();
+    const json = JSON.stringify(cfg, null, 2);
+    const blob = new Blob([json], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "StationsWithoutRDS.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(true, t("downloaded"));
+  }
+
+  function importFromText(text){
+    try{
+      const cfg = JSON.parse(text);
+      state = normalizeConfig(cfg);
+      ensureFineConsistency();
+      persist();
+      renderAll();
+      showToast(true, t("imported"));
+    }catch{
+      showToast(false, t("invalidJson"));
+    }
+  }
+
+  // ---------------- Paste modal ----------------
+  const pasteModal = document.getElementById("pasteModal");
+  function openPaste(){
+    document.getElementById("pasteArea").value = "";
+    pasteModal.classList.add("show");
+    setTimeout(()=>document.getElementById("pasteArea").focus(), 30);
+  }
+  function closePaste(){ pasteModal.classList.remove("show"); }
+
+  // ---------------- Helpers ----------------
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+
+  // ---------------- Events ----------------
+  function bind(){
+    // language
+    document.getElementById("langRU").addEventListener("click", ()=>{
+      LANG="ru"; localStorage.setItem("SWRDS_LANG", LANG); renderAll();
+    });
+    document.getElementById("langEN").addEventListener("click", ()=>{
+      LANG="en"; localStorage.setItem("SWRDS_LANG", LANG); renderAll();
+    });
+
+    // step click
+    document.querySelectorAll(".step").forEach(el=>{
+      el.addEventListener("click", ()=> setStep(Number(el.dataset.step)));
+    });
+
+    // mode select
+    ["mode1","mode2","mode3"].forEach(id=>{
+      document.getElementById(id).addEventListener("click", ()=>{
+        state.mode = Number(document.getElementById(id).dataset.mode);
+        persist();
+        setModeUI();
+        // update step 2 form availability
+        document.getElementById("mode1Warn").style.display = (state.mode===1) ? "block" : "none";
+        setStationFormEnabled(state.mode !== 1);
+      });
+    });
+
+    // basics inputs
+    document.getElementById("thresholdSignal").addEventListener("input", (e)=>{
+      state.thresholdSignal = Number(e.target.value || 0);
+      ensureFineConsistency();           // keeps thresholdSignals.all in sync (key fix)
+      persist();
+      renderRules();
+      document.getElementById("ruleVal").value = state.thresholdSignal;
+    });
+    document.getElementById("stableTime").addEventListener("input", (e)=>{
+      state.stableTime = Number(e.target.value || 0); persist();
+    });
+    document.getElementById("maxDistanceKm").addEventListener("input", (e)=>{
+      state.maxDistanceKm = Number(e.target.value || 0); persist();
+    });
+    document.getElementById("refreshStationsMs").addEventListener("input", (e)=>{
+      state.refreshStationsMs = Number(e.target.value || 0); persist();
+    });
+
+    // fine toggle
+    document.getElementById("useFine").addEventListener("change", (e)=>{
+      state._useFine = !!e.target.checked;
+      ensureFineConsistency();
+      persist();
+      renderRules();
+    });
+
+    // add rule (no modal, simple)
+    document.getElementById("btnAddRule").addEventListener("click", ()=>{
+      if(!state._useFine){
+        state._useFine = true;
+        document.getElementById("useFine").checked = true;
+      }
+      ensureFineConsistency();
+
+      const keyRaw = document.getElementById("ruleKey").value;
+      const key = normalizeRuleKey(keyRaw);
+      const val = Number(document.getElementById("ruleVal").value);
+
+      if(!key || key === "all"){
+        showToast(false, t("badRule"));
+        return;
+      }
+      if(!isFiniteNumber(val)){
+        showToast(false, t("badRule"));
+        return;
+      }
+
+      state.thresholdSignals[key] = Number(val);
+      document.getElementById("ruleKey").value = "";
+      persist();
+      renderRules();
+      showToast(true, t("ruleAdded"));
+    });
+
+    // nav
+    document.getElementById("to2").addEventListener("click", ()=> setStep(2));
+    document.getElementById("back1").addEventListener("click", ()=> setStep(1));
+    document.getElementById("to3").addEventListener("click", ()=> setStep(3));
+    document.getElementById("back2").addEventListener("click", ()=> setStep(2));
+
+    // station form
+    document.getElementById("btnSaveStation").addEventListener("click", saveStationFromForm);
+    document.getElementById("btnClearForm").addEventListener("click", clearStationForm);
+
+    // logos
+    document.getElementById("btnAddLogo").addEventListener("click", ()=>{
+      const k = String(document.getElementById("logoKey").value || "").trim();
+      const u = String(document.getElementById("logoUrl").value || "").trim();
+      if(!k || !u) return;
+      if(!state.logoUrls) state.logoUrls = {};
+      state.logoUrls[k] = u;
+      document.getElementById("logoKey").value = "";
+      document.getElementById("logoUrl").value = "";
+      persist();
+      renderLogos();
+      showToast(true, t("logoAdded"));
+    });
+    document.getElementById("btnClearLogos").addEventListener("click", ()=>{
+      delete state.logoUrls;
+      persist();
+      renderLogos();
+      showToast(true, t("logosCleared"));
+    });
+
+    // download
+    document.getElementById("btnDownload").addEventListener("click", download);
+    document.getElementById("btnDownload2").addEventListener("click", download);
+
+    // reset
+    document.getElementById("btnReset").addEventListener("click", ()=>{
+      state = DEFAULTS();
+      persist();
+      renderAll();
+      setStep(1);
+      clearStationForm();
+      showToast(true, t("resetDone"));
+    });
+
+    // import file
+    document.getElementById("btnImportFile").addEventListener("click", ()=>{
+      document.getElementById("fileInput").click();
+    });
+    document.getElementById("fileInput").addEventListener("change", async (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const text = await file.text();
+      importFromText(text);
+      e.target.value = "";
+    });
+
+    // paste modal
+    document.getElementById("btnPasteOpen").addEventListener("click", openPaste);
+    document.getElementById("pasteClose").addEventListener("click", closePaste);
+    document.getElementById("pasteCancel").addEventListener("click", closePaste);
+    document.getElementById("pasteApply").addEventListener("click", ()=>{
+      const text = document.getElementById("pasteArea").value;
+      closePaste();
+      importFromText(text);
+    });
+    pasteModal.addEventListener("click", (e)=>{
+      if(e.target === pasteModal) closePaste();
+    });
+    window.addEventListener("keydown", (e)=>{
+      if(e.key === "Escape") closePaste();
+    });
+  }
+
+  // ---------------- Boot ----------------
+  (function init(){
+    ensureFineConsistency(); // important for "fine tuning works"
+    applyI18n();
+    bind();
+    renderAll();
+    setStep(1);
+
+    // set language buttons active
+    document.getElementById("langRU").classList.toggle("active", LANG==="ru");
+    document.getElementById("langEN").classList.toggle("active", LANG==="en");
+  })();
+</script>
+</body>
+</html>
